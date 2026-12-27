@@ -26,13 +26,21 @@ def normalize(word):
     return unicodedata.normalize("NFC", word)
 
 
+def expand_ending(form):
+    yield form
+    if "(" in form:
+        match = re.fullmatch(r"([^()]+)\(([^()]+)\)", form)
+        if match:
+            yield match[1]
+            yield match[1] + match[2]
+
+
 def word_forms(text, normalized_text, lemma):
-    match = re.fullmatch(r"(.*?)\((.+?)\)", text)
-    forms = [match[1], match[1] + match[2]] if match else [text]
+    forms = list(expand_ending(text))
     if normalized_text:
         forms.append(normalized_text)
     if lemma:
-        forms.append(lemma)
+        forms.extend(expand_ending(lemma))
     return list(dict.fromkeys(normalize(form) for form in forms))
 
 
