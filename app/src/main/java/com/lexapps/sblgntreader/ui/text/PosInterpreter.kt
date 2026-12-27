@@ -130,10 +130,17 @@ object PosInterpreter {
         val tense = details.getOrNull(0)?.let { tenseMap[it] } ?: ""
         val voice = details.getOrNull(1)?.let { voiceMap[it] } ?: ""
         val mood = details.getOrNull(2)?.let { moodMap[it] } ?: ""
-        val person = details.getOrNull(3)?.let { personMap[it] } ?: ""
-        val number = details.getOrNull(4)?.let { numberMap[it] } ?: ""
-        val caseNumberGender = if (details.length > 5) interpretCaseNumberGender(details.drop(5)) else ""
-        return listOf(tense, voice, mood, person, number, caseNumberGender)
+        val number = details.getOrNull(4)?.let { numberMap[it] }
+        val inflection = if (details.getOrNull(2) == 'P') {
+            // Participles use number, case, gender after the dash (e.g. VPAP-SDF).
+            val kase = details.getOrNull(5)?.let { caseMap[it] }
+            val gender = details.getOrNull(6)?.let { genderMap[it] }
+            listOfNotNull(kase, gender, number)
+        } else {
+            val person = details.getOrNull(3)?.let { personMap[it] }
+            listOfNotNull(person, number)
+        }
+        return (listOf(tense, voice, mood) + inflection)
             .filter { it.isNotBlank() }
             .joinToString(", ")
     }
