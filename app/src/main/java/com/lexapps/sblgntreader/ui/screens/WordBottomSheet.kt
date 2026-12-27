@@ -92,7 +92,7 @@ private fun Section(label: String, value: String?) {
         .fillMaxWidth()
         .padding(vertical = 6.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-        Text(value ?: "N/A", style = MaterialTheme.typography.bodyMedium)
+        Text(value?.takeIf { it.isNotBlank() } ?: "N/A", style = MaterialTheme.typography.bodyMedium)
     }
 }
 
