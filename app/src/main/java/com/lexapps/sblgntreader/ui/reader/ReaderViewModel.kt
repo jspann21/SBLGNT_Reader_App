@@ -38,7 +38,7 @@ class ReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val textRepository: TextRepository,
     private val vocabRepository: VocabRepository,
-    prefs: VocabPrefs,
+    private val prefs: VocabPrefs,
     private val appPrefs: AppPrefs
 ) : ViewModel() {
     private val session = ReaderSession(
@@ -119,8 +119,12 @@ class ReaderViewModel @Inject constructor(
 
     fun setUserVocab(word: Word, added: Boolean) = save("Could not update your vocabulary. Please try again.") {
         val lemma = word.lemma ?: word.text
-        if (added) vocabRepository.addUserVocabLemma(lemma)
-        else vocabRepository.removeUserVocabLemma(lemma)
+        if (added) {
+            vocabRepository.addUserVocabLemma(lemma)
+            prefs.setActive("User", true)
+        } else {
+            vocabRepository.removeUserVocabLemma(lemma)
+        }
     }
 
     val quickstartActive: StateFlow<Boolean> = appPrefs.quickstartCompletedFlow

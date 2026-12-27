@@ -36,7 +36,7 @@ Reading and word lookup work offline. No account is required.
 
 Enable a vocabulary list, such as Mounce or Smith, and select the chapter or lesson you’ve reached. Words covered by your selected levels appear in normal text; other words appear in **bold**. You can enable multiple courses and your personal list together.
 
-Long-press a word and choose **Add to My Vocab** to mark it as learned. Enable the **User** list to use those words in highlighting and progress statistics. You can sort the list alphabetically or by date added, remove words, and export or import it as a file.
+Long-press a word and choose **Add to My Vocab**. This turns on the **User** list and removes bold from every occurrence of that word, including its other grammatical forms. You can turn the list off in Vocabulary Settings to exclude it from highlighting and progress statistics. You can also sort the list alphabetically or by date added, remove words, and export or import it as a file.
 
 ## Vocabulary progress
 
