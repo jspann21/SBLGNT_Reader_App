@@ -124,8 +124,10 @@ The build writes the APK to `app/build/outputs/apk/release/app-release.apk`.
 The build combines `tools/corpus/base.db` with the JSON files in `vocabulary/`
 to generate `app/build/generated/vocabularyAssets/database/sblgnt_data.db`.
 Gradle tracks the inputs and regenerates the asset when a list changes or is
-removed. The app copies this asset into `corpus.db` and stores personal vocabulary
-separately in `user_vocabulary.db`.
+removed. The app names its local corpus copy using the first 16 characters of the
+asset's SHA-256 digest.
+It opens a new copy when the bundled data changes, then removes the previous
+corpus copy. Personal vocabulary stays in `user_vocabulary.db`.
 Room exports database schemas under `app/schemas`.
 
 Android backup includes personal vocabulary and DataStore preferences. Vocabulary

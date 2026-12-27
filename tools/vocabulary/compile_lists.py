@@ -1,6 +1,7 @@
 """Validate course JSON files and compile vocabulary into the Android corpus."""
 
 import argparse
+import hashlib
 import json
 import re
 import sqlite3
@@ -149,9 +150,16 @@ def main():
     parser.add_argument("--base", type=Path, default=ROOT / "tools/corpus/base.db")
     parser.add_argument("--lists", type=Path, default=ROOT / "vocabulary")
     parser.add_argument("--output", type=Path, help="write an Android database; omit to validate only")
+    parser.add_argument("--fingerprint", action="store_true", help="write a .sha256 file beside the compiled database")
     args = parser.parse_args()
+    if args.fingerprint and not args.output:
+        parser.error("--fingerprint requires --output")
     try:
         compile_courses(args.base, args.lists, args.output)
+        if args.fingerprint:
+            with args.output.open("rb") as database:
+                digest = hashlib.file_digest(database, "sha256").hexdigest()
+            args.output.with_name(args.output.name + ".sha256").write_text(digest, encoding="ascii")
     except (ValueError, sqlite3.Error, OSError) as error:
         parser.exit(1, f"Vocabulary error: {error}\n")
 

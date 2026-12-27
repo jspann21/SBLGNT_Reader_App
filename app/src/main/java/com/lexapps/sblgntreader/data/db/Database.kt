@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -35,14 +36,26 @@ abstract class SblgntDatabase : RoomDatabase() {
     abstract fun wordDao(): WordDao
 
     companion object {
-        const val DB_NAME = "corpus.db"
+        private const val ASSET = "database/sblgnt_data.db"
+        private val corpusFile = Regex("corpus(-[0-9a-f]{16})?\\.db")
 
-        fun build(context: Context): SblgntDatabase = Room.databaseBuilder(
-            context.applicationContext,
-            SblgntDatabase::class.java,
-            DB_NAME
-        )
-            .createFromAsset("database/sblgnt_data.db")
-            .build()
+        fun build(context: Context): SblgntDatabase {
+            val app = context.applicationContext
+            // Course changes replace the bundled data without changing Room's schema.
+            val digest = app.assets.open("$ASSET.sha256").bufferedReader().use { it.readText() }
+            val name = "corpus-${digest.take(16)}.db"
+            require(corpusFile.matches(name))
+            return Room.databaseBuilder(app, SblgntDatabase::class.java, name)
+                .createFromAsset(ASSET)
+                .addCallback(object : RoomDatabase.Callback() {
+                    override fun onOpen(db: SupportSQLiteDatabase) {
+                        // Retire only old corpus copies after Room opens the replacement.
+                        for (file in app.databaseList()) {
+                            if (file != name && corpusFile.matches(file)) app.deleteDatabase(file)
+                        }
+                    }
+                })
+                .build()
+        }
     }
 }

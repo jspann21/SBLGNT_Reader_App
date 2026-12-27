@@ -187,6 +187,7 @@ val compileVocabulary = tasks.register<CompileVocabulary>("compileVocabulary") {
         compiler.absolutePath,
         "--base", corpus.absolutePath,
         "--lists", lists.absolutePath,
+        "--fingerprint",
         "--output", assetDirectory.file("database/sblgnt_data.db").get().asFile.absolutePath
     )
 }
