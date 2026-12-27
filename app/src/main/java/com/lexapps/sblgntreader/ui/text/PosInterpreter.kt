@@ -91,8 +91,13 @@ object PosInterpreter {
 
     fun interpret(posTag: String?): String {
         if (posTag.isNullOrBlank()) return "No POS data available"
-        val partOfSpeech = posTag.first()
-        val details = posTag.drop(1)
+        return posTag.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            .distinct().joinToString("\n", transform = ::interpretTag)
+    }
+
+    private fun interpretTag(tag: String): String {
+        val partOfSpeech = tag.first()
+        val details = tag.drop(1)
 
         val (description, additional) = when (partOfSpeech) {
             'N' -> "Noun" to interpretCaseNumberGender(details)
