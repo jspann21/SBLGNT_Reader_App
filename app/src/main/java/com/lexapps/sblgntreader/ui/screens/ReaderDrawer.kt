@@ -78,10 +78,12 @@ internal fun BookDrawerItem(
             selected = isCurrentBook,
             onClick = { if (book.chapterCount == 1) onSelectChapter(1) else onToggle() },
             badge = {
-                Icon(
-                    imageVector = if (isExpanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = if (isExpanded) "Collapse chapters" else "Expand chapters"
-                )
+                if (book.chapterCount > 1) {
+                    Icon(
+                        imageVector = if (isExpanded) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = if (isExpanded) "Collapse chapters" else "Expand chapters"
+                    )
+                }
             },
             colors = NavigationDrawerItemDefaults.colors(
                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer
